@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hira Public School — School Management System</title>
+<style>
+:root{--blue:#0b4dbb;--navy:#082d70;--bg:#f3f6fc;--ink:#17243b;--muted:#6c7890;--green:#16a36a;--red:#e34d59}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(110deg,var(--navy),var(--blue));color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:12px;background:#fff;color:var(--blue);display:grid;place-items:center;font-size:24px;font-weight:bold}
+.brand h1{font-size:20px;margin:0}.brand p{margin:4px 0 0;font-size:12px;opacity:.85}.header-actions{display:flex;gap:8px}
+button,.btn{border:0;border-radius:8px;padding:10px 13px;background:var(--blue);color:#fff;cursor:pointer;font-weight:600}button:hover{filter:brightness(.95)}.light{background:#fff;color:var(--blue)}.danger{background:var(--red)}.green{background:var(--green)}
+.shell{display:flex;min-height:calc(100vh - 80px)}aside{width:220px;background:#fff;padding:14px;border-right:1px solid #e3e9f3}
+nav{display:grid;gap:6px}nav button{text-align:left;background:transparent;color:#4b5a74;padding:12px;border-radius:8px}nav button.active,nav button:hover{background:#eaf1ff;color:var(--blue)}
+main{padding:20px;flex:1;min-width:0}.page{display:none}.page.active{display:block}.pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.pagehead h2{margin:0;font-size:23px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat,.panel{background:#fff;border:1px solid #e6ebf4;border-radius:14px;padding:16px;box-shadow:0 2px 8px #102b5010}.stat small{color:var(--muted)}.stat strong{display:block;font-size:28px;margin-top:8px;color:var(--blue)}.panel{margin-top:16px}.panel h3{margin:0 0 14px}
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field label{font-size:12px;font-weight:bold;color:#56647c}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #d7dfec;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+.form-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:180px;padding:10px;border:1px solid #d7dfec;border-radius:8px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:11px;border-bottom:1px solid #edf0f6;font-size:13px}th{background:#f6f8fc;color:#5b6880}td .smallbtn{padding:6px 8px;font-size:12px;margin-right:4px}.empty{color:var(--muted);padding:20px;text-align:center}
+.notice{background:#fff8e7;border:1px solid #f1d99a;color:#765414;padding:12px;border-radius:10px;font-size:13px;margin-bottom:14px}
+.idcard{width:340px;max-width:100%;border:2px solid #154ca5;border-radius:14px;overflow:hidden;background:white;box-shadow:0 4px 16px #12335b20}
+.idtop{background:linear-gradient(110deg,#082d70,#1766d2);color:white;text-align:center;padding:13px}.idtop h3{margin:0;font-size:17px}.idtop p{margin:4px 0 0;font-size:11px}
+.idbody{display:flex;gap:12px;padding:14px;align-items:center}.photo{width:78px;height:90px;background:#e8effc;border:1px solid #b8cbe9;border-radius:6px;display:grid;place-items:center;color:#5070a1;font-size:11px;text-align:center;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.idinfo{font-size:12px;line-height:1.8}.idinfo b{color:#174ea6}.idfoot{background:#f0f5ff;padding:8px 12px;text-align:center;color:#174ea6;font-size:10px}
+footer{text-align:center;padding:14px;color:#8490a5;font-size:12px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.shell{display:block}aside{width:100%;border:0;border-bottom:1px solid #e3e9f3;padding:8px}nav{display:flex;overflow:auto;gap:4px}nav button{white-space:nowrap;padding:10px;font-size:12px}main{padding:12px}.brand h1{font-size:17px}.cards{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.formgrid{grid-template-columns:1fr}.pagehead h2{font-size:20px}}
+@media print{body *{visibility:hidden}#cardPrint,#cardPrint *{visibility:visible}#cardPrint{position:absolute;left:0;top:0}.no-print{display:none!important}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">H</div><div><h1>HIRA PUBLIC SCHOOL</h1><p>Jhok Bodo · School Management System</p></div></div><div class="header-actions"><button class="light" onclick="showPage('idcards')">Create ID Card</button><button class="light" onclick="logout()">Logout</button></div></header>
+<div class="shell"><aside><nav id="nav">
+<button class="active" data-page="dashboard" onclick="showPage('dashboard')">▦ Dashboard</button>
+<button data-page="students" onclick="showPage('students')">♙ Students</button>
+<button data-page="teachers" onclick="showPage('teachers')">♧ Teachers</button>
+<button data-page="attendance" onclick="showPage('attendance')">✓ Attendance</button>
+<button data-page="fees" onclick="showPage('fees')">₨ Fees</button>
+<button data-page="results" onclick="showPage('results')">▤ Results</button>
+<button data-page="idcards" onclick="showPage('idcards')">▣ Student ID Cards</button>
+<button data-page="studentportal" onclick="showPage('studentportal')">⌂ Student Portal</button>
+</nav></aside><main>
+<section id="dashboard" class="page active"><div class="pagehead"><h2>Welcome, Admin 👋</h2><span id="today"></span></div><div class="cards">
+<div class="stat"><small>Total Students</small><strong id="sCount">0</strong></div><div class="stat"><small>Total Teachers</small><strong id="tCount">0</strong></div><div class="stat"><small>Attendance Records</small><strong id="aCount">0</strong></div><div class="stat"><small>Fee Records</small><strong id="fCount">0</strong></div></div>
+<div class="panel"><h3>Quick Actions</h3><div class="toolbar"><button onclick="showPage('students')">+ Add Student</button><button onclick="showPage('teachers')">+ Add Teacher</button><button onclick="showPage('attendance')">Mark Attendance</button><button onclick="showPage('idcards')">Generate ID Card</button></div></div>
+<div class="notice" id="syncStatus">Connected to Firebase Firestore (hira-public-school-7d106). Records sync across devices.</div>
+</section>
+<section id="students" class="page"><div class="pagehead"><h2>Student Management</h2><button onclick="document.getElementById('studentForm').scrollIntoView({behavior:'smooth'})">+ Add Student</button></div>
+<div class="panel"><div class="toolbar"><input id="studentSearch" placeholder="Search name, ID, class…" oninput="renderStudents()"></div><div class="tablewrap"><table><thead><tr><th>Student ID</th><th>Name</th><th>Class</th><th>Gender</th><th>Guardian</th><th>Actions</th></tr></thead><tbody id="studentRows"></tbody></table></div></div>
+<div class="panel" id="studentForm"><h3 id="studentFormTitle">Add New Student</h3><form onsubmit="saveStudent(event)"><input type="hidden" id="editStudentId"><div class="formgrid">
+<div class="field"><label>Full Name *</label><input id="stuName" required></div><div class="field"><label>Student ID / Roll No. *</label><input id="stuId" required></div><div class="field"><label>Class *</label><select id="stuClass" required><option value="">Select class</option><option>Nursery</option><option>KG</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div>
+<div class="field"><label>Gender</label><select id="stuGender"><option>Male</option><option>Female</option><option>Other</option></select></div><div class="field"><label>Father / Guardian Name</label><input id="stuGuardian"></div><div class="field"><label>Phone</label><input id="stuPhone" type="tel"></div><div class="field"><label>Date of Birth</label><input id="stuDob" type="date"></div><div class="field"><label>Address</label><input id="stuAddress"></div><div class="field"><label>Student Photo</label><input id="stuPhoto" type="file" accept="image/*"></div></div><div class="form-actions"><button type="submit">Save Student</button><button class="light" type="button" onclick="resetStudentForm()">Clear</button></div></form></div></section>
+<section id="teachers" class="page"><div class="pagehead"><h2>Teacher Management</h2></div><div class="panel"><form onsubmit="saveTeacher(event)"><div class="formgrid"><div class="field"><label>Teacher Name *</label><input id="teacherName" required></div><div class="field"><label>Teacher ID *</label><input id="teacherId" required></div><div class="field"><label>Subject</label><input id="teacherSubject"></div><div class="field"><label>Phone</label><input id="teacherPhone"></div></div><div class="form-actions"><button>Save Teacher</button></div></form></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>ID</th><th>Name</th><th>Subject</th><th>Phone</th><th>Action</th></tr></thead><tbody id="teacherRows"></tbody></table></div></div></section>
+<section id="attendance" class="page"><div class="pagehead"><h2>Attendance Tracking</h2></div><div class="panel"><form onsubmit="saveAttendance(event)"><div class="formgrid"><div class="field"><label>Student</label><select id="attStudent" required></select></div><div class="field"><label>Date</label><input id="attDate" type="date" required></div><div class="field"><label>Status</label><select id="attStatus"><option>Present</option><option>Absent</option><option>Late</option></select></div></div><div class="form-actions"><button>Save Attendance</button></div></form></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Date</th><th>Student</th><th>Status</th><th>Action</th></tr></thead><tbody id="attendanceRows"></tbody></table></div></div></section>
+<section id="fees" class="page"><div class="pagehead"><h2>Fee Management</h2></div><div class="panel"><form onsubmit="saveFee(event)"><div class="formgrid"><div class="field"><label>Student</label><select id="feeStudent" required></select></div><div class="field"><label>Month / Description</label><input id="feeMonth" placeholder="e.g. January 2027" required></div><div class="field"><label>Amount (PKR)</label><input id="feeAmount" type="number" min="0" required></div><div class="field"><label>Status</label><select id="feeStatus"><option>Paid</option><option>Unpaid</option></select></div></div><div class="form-actions"><button>Save Fee Record</button></div></form></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Student</th><th>Period</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="feeRows"></tbody></table></div></div></section>
+<section id="results" class="page"><div class="pagehead"><h2>Exam Results</h2></div><div class="panel"><form onsubmit="saveResult(event)"><div class="formgrid"><div class="field"><label>Student</label><select id="resultStudent" required></select></div><div class="field"><label>Exam</label><input id="resultExam" placeholder="Midterm / Annual" required></div><div class="field"><label>Subject</label><input id="resultSubject" required></div><div class="field"><label>Marks Obtained</label><input id="resultMarks" type="number" min="0" required></div><div class="field"><label>Total Marks</label><input id="resultTotal" type="number" min="1" required></div></div><div class="form-actions"><button>Save Result</button></div></form></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Student</th><th>Exam</th><th>Subject</th><th>Marks</th><th>Percentage</th><th>Action</th></tr></thead><tbody id="resultRows"></tbody></table></div></div></section>
+<section id="idcards" class="page"><div class="pagehead"><h2>Student ID Card Generator</h2></div><div class="panel"><div class="field" style="max-width:400px"><label>Select Student</label><select id="cardStudent" onchange="renderCard()"></select></div><div class="form-actions no-print"><button onclick="printCard()">Print / Save as PDF</button></div><div id="cardPrint" style="margin-top:16px"></div></div></section>
+<section id="studentportal" class="page"><div class="pagehead"><h2>Student Portal</h2></div><div class="notice">Student portal lookup: enter the student's ID/Roll No. to view records stored in Firestore.</div><div class="panel"><div class="toolbar"><input id="portalId" placeholder="Enter Student ID / Roll No."><button onclick="portalLookup()">View My Details</button></div><div id="portalOutput"></div></div></section>
+</main></div><footer>Hira Public School · Jhok Bodo · School Management System</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, addDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDaSo9ODjcAdxobAInkJXJLKr2wEgng78s",
+  authDomain: "hira-public-school-7d106.firebaseapp.com",
+  projectId: "hira-public-school-7d106",
+  storageBucket: "hira-public-school-7d106.firebasestorage.app",
+  messagingSenderId: "41901580414",
+  appId: "1:41901580414:web:bf1e48e0c11aff24a4b82f",
+  measurementId: "G-07BQD90D3D"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let students = [], teachers = [], attendance = [], fees = [], results = [];
+let photos = {};
+
+document.getElementById('today').textContent = new Date().toLocaleDateString(undefined, {weekday:'short', year:'numeric', month:'short', day:'numeric'});
+document.getElementById('attDate').value = new Date().toISOString().slice(0,10);
+
+function setSyncMessage(msg, isError = false) {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.background = isError ? '#fdecec' : '#fff8e7';
+  el.style.borderColor = isError ? '#f2b8bd' : '#f1d99a';
+  el.style.color = isError ? '#8b1e28' : '#765414';
+}
+
+window.showPage = function(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+  refresh();
+};
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function refresh() {
+  document.getElementById('sCount').textContent = students.length;
+  document.getElementById('tCount').textContent = teachers.length;
+  document.getElementById('aCount').textContent = attendance.length;
+  document.getElementById('fCount').textContent = fees.length;
+  renderStudents();
+  renderTeachers();
+  renderAttendance();
+  renderFees();
+  renderResults();
+  fillSelects();
+  renderCard();
+}
+
+function subscribeCollections() {
+  onSnapshot(collection(db, "students"), snap => {
+    students = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+    refresh();
+  }, err => setSyncMessage("Firestore students error: " + err.message, true));
+
+  onSnapshot(collection(db, "teachers"), snap => {
+    teachers = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+    refresh();
+  }, err => setSyncMessage("Firestore teachers error: " + err.message, true));
+
+  onSnapshot(collection(db, "attendance"), snap => {
+    attendance = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+    refresh();
+  }, err => setSyncMessage("Firestore attendance error: " + err.message, true));
+
+  onSnapshot(collection(db, "fees"), snap => {
+    fees = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+    refresh();
+  }, err => setSyncMessage("Firestore fees error: " + err.message, true));
+
+  onSnapshot(collection(db, "results"), snap => {
+    results = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+    refresh();
+  }, err => setSyncMessage("Firestore results error: " + err.message, true));
+}
+
+window.renderStudents = function() {
+  let q = (document.getElementById('studentSearch')?.value || '').toLowerCase();
+  let rows = students.filter(s => (s.name + ' ' + s.id + ' ' + s.cls).toLowerCase().includes(q));
+  document.getElementById('studentRows').innerHTML = rows.map(s =>
+    `<tr><td>${escapeHtml(s.id)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.cls)}</td><td>${escapeHtml(s.gender)}</td><td>${escapeHtml(s.guardian)}</td><td><button class="smallbtn" onclick="editStudent('${encodeURIComponent(s.id)}')">Edit</button><button class="smallbtn danger" onclick="deleteStudent('${encodeURIComponent(s.docId || s.id)}','${encodeURIComponent(s.id)}')">Delete</button><button class="smallbtn green" onclick="cardFor('${encodeURIComponent(s.id)}')">ID Card</button></td></tr>`
+  ).join('') || '<tr><td colspan="6" class="empty">No students found. Add a student below.</td></tr>';
+};
+
+window.saveStudent = function(e) {
+  e.preventDefault();
+  let edit = document.getElementById('editStudentId').value;
+  let id = document.getElementById('stuId').value.trim();
+  if (students.some(s => s.id === id && s.id !== edit)) {
+    alert('This Student ID already exists.');
+    return;
+  }
+  let s = {
+    id,
+    name: document.getElementById('stuName').value.trim(),
+    cls: document.getElementById('stuClass').value,
+    gender: document.getElementById('stuGender').value,
+    guardian: document.getElementById('stuGuardian').value,
+    phone: document.getElementById('stuPhone').value,
+    dob: document.getElementById('stuDob').value,
+    address: document.getElementById('stuAddress').value,
+    photo: photos[id] || students.find(x => x.id === edit)?.photo || ''
+  };
+  let file = document.getElementById('stuPhoto').files[0];
+
+  const finish = async () => {
+    try {
+      if (edit && edit !== id) {
+        const oldDoc = students.find(x => x.id === edit);
+        if (oldDoc?.docId) await deleteDoc(doc(db, "students", oldDoc.docId));
+      }
+      await setDoc(doc(db, "students", id), s);
+      resetStudentForm();
+      showPage('students');
+    } catch (err) {
+      alert("Error saving student: " + err.message);
+    }
+  };
+
+  if (file) {
+    let r = new FileReader();
+    r.onload = () => { s.photo = r.result; finish(); };
+    r.readAsDataURL(file);
+  } else {
+    finish();
+  }
+};
+
+window.resetStudentForm = function() {
+  document.querySelector('#studentForm form').reset();
+  document.getElementById('editStudentId').value = '';
+  document.getElementById('studentFormTitle').textContent = 'Add New Student';
+  photos = {};
+};
+
+window.editStudent = function(encoded) {
+  let id = decodeURIComponent(encoded), s = students.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('editStudentId').value = s.id;
+  document.getElementById('stuName').value = s.name;
+  document.getElementById('stuId').value = s.id;
+  document.getElementById('stuClass').value = s.cls;
+  document.getElementById('stuGender').value = s.gender;
+  document.getElementById('stuGuardian').value = s.guardian;
+  document.getElementById('stuPhone').value = s.phone;
+  document.getElementById('stuDob').value = s.dob;
+  document.getElementById('stuAddress').value = s.address;
+  document.getElementById('studentFormTitle').textContent = 'Edit Student';
+  document.getElementById('studentForm').scrollIntoView({behavior:'smooth'});
+};
+
+window.deleteStudent = async function(encDocId, encId) {
+  let docId = decodeURIComponent(encDocId);
+  let id = decodeURIComponent(encId);
+  if (confirm('Delete student ' + id + '?')) {
+    try {
+      await deleteDoc(doc(db, "students", docId));
+    } catch (err) {
+      alert("Error deleting student: " + err.message);
+    }
+  }
+};
+
+window.saveTeacher = async function(e) {
+  e.preventDefault();
+  let t = {
+    id: teacherId.value.trim(),
+    name: t
